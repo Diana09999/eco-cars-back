@@ -48,12 +48,12 @@ class RealDataSeeder extends Seeder
 
         $realCars = [
             [
-                'brand' => 'Hyundai',
-                'model' => 'Ioniq',
+                'brand' => 'Peugeot',
+                'model' => 'Traveller',
                 'year' => 2023,
                 'price_per_day' => 320.00,
-                'description' => 'Voiture Hybride',
-                'image' => 'https://www.automobile-propre.com/wp-content/uploads/2022/06/pour-2019-la-familiale-electrique-de-hyundai-gagne-un-petit-restylage-photo-hyundai-1573749616-1200x675.jpeg',
+                'description' => 'Van premium avec chauffeur, spacieux et confortable : idéal pour les familles et les groupes avec bagages et skis.',
+                'image' => '/images/vehicles/peugeot-traveller-courchevel-hotel.jpg',
                 'available' => true,
                 'category_id' => $categories['premium']->id,
             ],
