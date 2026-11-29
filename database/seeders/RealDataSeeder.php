@@ -51,7 +51,7 @@ class RealDataSeeder extends Seeder
                 'brand' => 'Peugeot',
                 'model' => 'Traveller',
                 'year' => 2023,
-                'price_per_day' => 320.00,
+                'price_per_day' => 400.00,
                 'description' => 'Van premium avec chauffeur, spacieux et confortable : idéal pour les familles et les groupes avec bagages et skis.',
                 'image' => '/images/vehicles/peugeot-traveller-courchevel-hotel.jpg',
                 'available' => true,
