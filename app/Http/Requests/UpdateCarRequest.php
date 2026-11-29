@@ -25,6 +25,7 @@ class UpdateCarRequest extends FormRequest
             'brand' => 'required|string|max:255',
             'model' => 'required|string|max:255',
             'year' => 'required|integer|min:1900|max:' . date('Y'),
+            'seats' => 'nullable|integer|min:1|max:9',
             'price_per_day' => 'required|numeric|min:0',
             'image' => 'nullable|image|max:2048',
             'description' => 'nullable|string',

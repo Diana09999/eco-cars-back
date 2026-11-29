@@ -13,6 +13,7 @@ class Car extends Model
         'brand',
         'model',
         'year',
+        'seats',
         'price_per_day',
         'description',
         'image',
