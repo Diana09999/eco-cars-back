@@ -1,0 +1,67 @@
+# CI/CD de l'API Laravel
+# - à chaque pull request : on vérifie (CI)
+# - à chaque push sur main : on vérifie, PUIS on déploie sur le VPS (CD)
+name: API - CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Jamais deux déploiements en même temps
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Vérifier l'API
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer les dépendances PHP
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: L'application démarre et les migrations passent
+        env:
+          DB_CONNECTION: sqlite
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          DB_DATABASE="$PWD/database/database.sqlite" php artisan migrate --force --seed
+          DB_DATABASE="$PWD/database/database.sqlite" php artisan route:list --path=api
+
+      - name: L'image Docker se construit
+        run: docker build -t eco-cars-api:ci .
+
+  deploy:
+    name: Déployer sur le VPS
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - name: Préparer la clé SSH de déploiement
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Lancer le déploiement sur le serveur
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "ubuntu@$VPS_HOST" deploy-api
+
+      - name: Vérifier que l'API répond
+        run: |
+          for i in $(seq 1 20); do
+            curl -fsS https://www.alpestranfers.com/up >/dev/null && { echo "✔ API en ligne"; exit 0; }
+            sleep 6
+          done
+          echo "✘ L'API ne répond pas après le déploiement" && exit 1
